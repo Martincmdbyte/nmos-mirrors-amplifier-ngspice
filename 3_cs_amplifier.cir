@@ -1,0 +1,32 @@
+Resistor-loaded common-source amplifier
+.model nmos1 nmos level=1 vto=0.45 kp=300u lambda=0.1
+VDD vdd 0 1.8
+Vin in 0 DC 0.6 AC 1
+Rload vdd out 20k
+M1 out in 0 0 nmos1 W=4u L=1u
+Cload out 0 1p
+
+.control
+set measdgt=12
+echo bias_v vout_v power_uw gain_db bandwidth_mhz > amplifier_table.txt
+foreach bias 0.55 0.60 0.65 0.70
+  alter @vin[dc] = $bias
+  op
+  let power = 1.8 * (-i(VDD))
+  print v(out)
+  print -i(VDD)
+  print power
+  let const.vout_dc = v(out)
+  let const.power_uw = power * 1e6
+  ac dec 20 1 10G
+  let g = db(v(out))
+  meas ac glf find g at=1k
+  let target = glf - 3
+  meas ac f3db when g=$&target fall=1
+  let bandwidth_mhz = f3db / 1e6
+  echo $bias $&vout_dc $&power_uw $&glf $&bandwidth_mhz >> amplifier_table.txt
+  wrdata gain_{$bias}.txt g
+end
+quit
+.endc
+.end
