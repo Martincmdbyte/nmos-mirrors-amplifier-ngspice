@@ -64,7 +64,6 @@ def plot_mirror_currents():
 
 
 def plot_amplifier_gain():
-    """Create a graph of amplifier gain at four gate biases."""
 
     figure, axis = plt.subplots(figsize=(8, 5))
 
@@ -98,7 +97,6 @@ def plot_amplifier_gain():
 
 
 def main():
-    """Generate both plots used in the README."""
 
     plot_mirror_currents()
     plot_amplifier_gain()
